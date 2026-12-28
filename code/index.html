@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Drive Deck quick code</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0d);--ink:light-dark(#111214,#f4f4f5);--soft:light-dark(#565a63,#a9adb7);--field:light-dark(#f2f2f4,#1b1c20);--line:light-dark(#d9dade,#33353b);--red:light-dark(#c81e17,#ff5147)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:#0b0b0d;color:#fff;padding:22px 0}.in{max-width:480px;margin:auto;padding:0 16px}h1,h2,p{margin:0}h1{font-size:30px;line-height:1.1}h2{font-size:22px}header p{color:#b9bcc5;margin-top:4px}
+form{display:grid;gap:14px;padding:24px 0}label{display:block;font-weight:500;font-size:15px}
+input{font:inherit;font-size:17px;width:100%;min-height:50px;padding:0 14px;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+#device{font-weight:700;font-size:21px;letter-spacing:.05em;text-transform:uppercase}.tick{display:flex;gap:10px;align-items:center;min-height:44px}.tick input{width:24px;min-height:24px;margin:0;flex:none;accent-color:#c81e17}
+button,.btn{font:inherit;font-weight:600;min-height:48px;padding:0 18px;border:0;border-radius:10px;background:#2a2c32;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.main{background:#c81e17}
+.bad{color:var(--red);font-weight:600}.soft{color:var(--soft);font-size:15px}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#done{background:#0b0b0d;color:#fff;border:1px solid #33353b;border-radius:14px;padding:20px;display:grid;gap:14px;margin:24px 0}#done p{color:#b9bcc5}
+#code{font-weight:700;font-size:clamp(14px,4.6vw,21px);line-height:1.6;letter-spacing:.03em;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 .4em;user-select:all}.acts{display:flex;flex-wrap:wrap;gap:8px}
+</style></head><body>
+<header><div class="in"><h1>Drive Deck quick code</h1><p>No sign-in. It works only with your master key.</p></div></header>
+<div class="in">
+<form id="f" autocomplete="off">
+<label>Master key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></label>
+<label class="tick"><input id="keep" type="checkbox">Remember the key here (only on your own phone)</label>
+<label>Device number from his locked screen<input id="device" maxlength="14" autocapitalize="characters" spellcheck="false" placeholder="7K4P9-2QX8M"></label>
+<label>Car (optional)<input id="car" placeholder="Civic Rebirth 2014"></label>
+<label>His WhatsApp number (optional)<input id="phone" type="tel" placeholder="0300 1234567"></label>
+<p class="bad" id="bad" role="alert"></p><button class="main">Generate code</button>
+</form>
+<div id="done" hidden aria-live="polite"><div><h2>Unlock code</h2><p id="for"></p></div><div id="code"></div><div class="acts"><button class="main" id="msg">Copy message</button><button id="cc">Copy code</button><a class="btn" id="wa" target="_blank" rel="noopener noreferrer">WhatsApp</a><button id="next">Next code</button></div></div>
+<p class="soft" style="padding-bottom:40px">This page keeps no customer list. Later, enter the same device number in your main dashboard to save the customer. The code will be the same.</p>
+</div>
+<script>
+/* Makes unlock codes: a short Schnorr signature over one device number. The private half comes from the owner's master key and is not in this file. */
+const Codes=(()=>{
+const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',P=0xDB7C2ABF62E35E668076BEAD208Bn,a=0xDB7C2ABF62E35E668076BEAD2088n,N=0xDB7C2ABF62E35E7628DFAC6561C5n,G=[0x09487239995A5EE76B55F9C2F098n,0xA89CE5AF8724C0A23E0E0FF77500n],SELLER=[0xBC4511071833517DC9341A3CBCEEn,0x77A666E192A4F2E23D7E2471C6A3n];
+const mod=(x,m)=>((x%m)+m)%m;
+function inv(x,m){let [r,s,u,v]=[mod(x,m),m,1n,0n];while(s){const q=r/s;[r,s]=[s,r-q*s];[u,v]=[v,u-q*v]}return mod(u,m)}
+function add(p,q){if(!p)return q;if(!q)return p;let l;if(p[0]===q[0]){if(mod(p[1]+q[1],P)===0n)return null;l=mod((3n*p[0]*p[0]+a)*inv(2n*p[1],P),P)}else l=mod((q[1]-p[1])*inv(q[0]-p[0],P),P);const x=mod(l*l-p[0]-q[0],P);return [x,mod(l*(p[0]-x)-p[1],P)]}
+function times(k,p){let r=null;for(;k;k>>=1n){if(k&1n)r=add(r,p);p=add(p,p)}return r}
+const K=(()=>{const k=[];for(let n=2;k.length<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p)k.push(n)}return k})();
+const frac=x=>Math.floor((x-Math.floor(x))*2**32)>>>0;
+const RC=[];{/* cube roots need more digits than a double holds, so they are taken with BigInt */for(const p of K){let lo=0n,hi=1n<<40n;const t=BigInt(p)<<96n;while(hi-lo>1n){const m=(lo+hi)/2n;if(m*m*m<=t)lo=m;else hi=m}RC.push(Number(lo&0xffffffffn))}}
+function sha(b){const l=b.length,m=new Uint8Array((l+72>>6)*64);m.set(b);m[l]=128;new DataView(m.buffer).setUint32(m.length-4,l*8);const H=K.slice(0,8).map(p=>frac(Math.sqrt(p))),w=new Uint32Array(64),v=new DataView(m.buffer),R=(x,n)=>x>>>n|x<<32-n;
+ for(let o=0;o<m.length;o+=64){for(let i=0;i<64;i++)w[i]=i<16?v.getUint32(o+i*4):w[i-16]+(R(w[i-15],7)^R(w[i-15],18)^w[i-15]>>>3)+w[i-7]+(R(w[i-2],17)^R(w[i-2],19)^w[i-2]>>>10);let [A0,B,C,D,E,F,G0,h]=H;for(let i=0;i<64;i++){const t=h+(R(E,6)^R(E,11)^R(E,25))+(E&F^~E&G0)+RC[i]+w[i]>>>0,u=(R(A0,2)^R(A0,13)^R(A0,22))+(A0&B^A0&C^B&C)>>>0;h=G0;G0=F;F=E;E=D+t>>>0;D=C;C=B;B=A0;A0=t+u>>>0}[A0,B,C,D,E,F,G0,h].forEach((x,i)=>H[i]=H[i]+x>>>0)}
+ const out=new Uint8Array(32);H.forEach((x,i)=>new DataView(out.buffer).setUint32(i*4,x));return out}
+const utf=s=>new TextEncoder().encode(s),join=(...p)=>{const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o};
+const big=b=>b.reduce((n,x)=>n<<8n|BigInt(x),0n),bytes=(v,n)=>{const o=new Uint8Array(n);for(let i=n-1;i>=0;i--){o[i]=Number(v&255n);v>>=8n}return o};
+const hmac=(k,m)=>{const b=join(k,new Uint8Array(64-k.length));return sha(join(b.map(x=>x^92),sha(join(b.map(x=>x^54),m))))};
+const text=(v,c)=>Array.from({length:c},(_,i)=>A[Number(v>>BigInt(5*(c-1-i))&31n)]).join('');
+const value=s=>[...s].reduce((n,c)=>n<<5n|BigInt(A.indexOf(c)),0n),clean=s=>[...String(s).toUpperCase()].filter(c=>A.includes(c)).join('');
+const check=(i,v)=>BigInt(sha(utf('group'+i+':'+v))[0]>>4);
+const hash=(R,n)=>big(sha(join(bytes(R[0],14),bytes(R[1],14),utf('DriveDeck1:'+n))).slice(0,7));
+return {clean,sha,
+ show:c=>c.match(/.{1,5}/g).join('-'),
+ numberFits(n){const h=sha(utf('number'+n.slice(0,8)));return n.length===10&&n[8]===A[h[0]>>3]&&n[9]===A[h[1]>>3]},
+ readKey(t){const s=clean(String(t).split(/\s+/).filter(x=>x.includes('-')||x.length>20).pop()||t);if(s.length!==25)return null;const v=value(s),x=v>>13n;if((big(sha(utf('key'+x)))>>243n)!==(v&8191n)||!x||x>=N)return null;const q=times(x,G);return q[0]===SELLER[0]&&q[1]===SELLER[1]?x:null},
+ make(x,n){const k=mod(big(hmac(bytes(x,14),utf('k'+n))),N-1n)+1n,R=times(k,G),e=hash(R,n),s=mod(k-e*x,N),all=s<<56n|e;return Array.from({length:8},(_,i)=>{const v=all>>BigInt(21*(7-i))&0x1fffffn;return text(v<<4n|check(i,v),5)}).join('')}};
+})();
+
+</script>
+<script>
+{const $=i=>document.getElementById(i),KEY='drivedeck-quick-key';let now=null;
+const nice=n=>n.slice(0,5)+'-'+n.slice(5),message=()=>`Drive Deck unlock code for ${now.car||'your car'}\nDevice number: ${nice(now.n)}\n\n${Codes.show(now.c)}\n\nType it once on your car screen. It works only on this screen.`;
+const copy=async(b,t)=>{const w=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();b.textContent=ok?'Copied':'Hold the code to copy'}setTimeout(()=>b.textContent=w,1600)};
+try{const k=localStorage.getItem(KEY);if(k){$('secret').value=k;$('keep').checked=true}}catch{}
+$('keep').addEventListener('change',()=>{if(!$('keep').checked)try{localStorage.removeItem(KEY)}catch{}});
+$('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>$('bad').textContent=t,x=Codes.readKey($('secret').value);if(!x)return bad('That is not your master key. Copy the whole line from your key file.');
+const n=Codes.clean($('device').value);if(n.length!==10)return bad('The device number has 10 letters and digits.');if(!Codes.numberFits(n))return bad('This device number has a typing mistake. Compare it with the photo.');bad('');
+try{if($('keep').checked)localStorage.setItem(KEY,$('secret').value.trim());else localStorage.removeItem(KEY)}catch{}
+now={n,car:$('car').value.trim(),c:Codes.make(x,n)};let d=$('phone').value.replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='92'+d.slice(1);
+$('for').textContent=(now.car?now.car+', ':'')+nice(n);$('code').replaceChildren(...Codes.show(now.c).split('-').map(g=>Object.assign(document.createElement('span'),{textContent:g})));$('wa').href='https://wa.me/'+d+'?text='+encodeURIComponent(message());$('f').hidden=true;$('done').hidden=false;scrollTo(0,0)});
+$('msg').addEventListener('click',e=>copy(e.currentTarget,message()));$('cc').addEventListener('click',e=>copy(e.currentTarget,Codes.show(now.c)));
+$('next').addEventListener('click',()=>{for(const i of['device','car','phone'])$(i).value='';if(!$('keep').checked)$('secret').value='';$('f').hidden=false;$('done').hidden=true;now=null});}
+</script></body></html>
