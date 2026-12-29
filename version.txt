@@ -1,4 +1,4 @@
-25
-4.5
-c5aa74de9821bf3089d297e349a3bd91a6771aec3f42daa69d07f1b62e8398ea
-BT Music no longer opens ZLINK. Welcome always plays to the end.
+26
+4.6
+347f67ad56dfda410fcc6ed68fdf8cb5951d2b9fa02df995756d8add3f33a4e0
+Music keeps playing. Add your own car photo. Code needed on every screen.
