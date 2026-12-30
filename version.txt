@@ -1,4 +1,4 @@
-34
-5.4
-f4b1b08bbfd1afbfd21782cde15d05d82f7a9e081201d4e93689f8909c12811e
-Change the colour of your car and of the music wave. Pause, Next and volume buttons work on more screens.
+35
+5.5
+f629f5dc7643e354125911a0eaaf74a5575e8e92bef540f37e9e8583b97e49f0
+Three pictures for every car: tap the car on the home page to change the view.
