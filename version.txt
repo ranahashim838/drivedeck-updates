@@ -1,4 +1,4 @@
-33
-5.3
-2c8c8829afc80af3f1685c93b3a2cf0cfeddc5cfbd5f666b8acf0f0ef2f92bc8
-Asks your screen for permission to show song names.
+34
+5.4
+f4b1b08bbfd1afbfd21782cde15d05d82f7a9e081201d4e93689f8909c12811e
+Change the colour of your car and of the music wave. Pause, Next and volume buttons work on more screens.
