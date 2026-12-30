@@ -1,4 +1,4 @@
-27
-4.7
-bbef59f4741c378678914858950129d574b7529e5aad0394a4ba64badc82cd31
-Bluetooth songs keep playing when you come back to Drive Deck.
+28
+4.8
+fc5b631dea45a5fcef3448257fbbfe15139ad2685d543a3733166301ce18821e
+No welcome when you only come back from another app, so your song keeps playing.
