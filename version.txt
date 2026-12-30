@@ -1,4 +1,4 @@
-26
-4.6
-347f67ad56dfda410fcc6ed68fdf8cb5951d2b9fa02df995756d8add3f33a4e0
-Music keeps playing. Add your own car photo. Code needed on every screen.
+27
+4.7
+bbef59f4741c378678914858950129d574b7529e5aad0394a4ba64badc82cd31
+Bluetooth songs keep playing when you come back to Drive Deck.
