@@ -1,4 +1,4 @@
-28
-4.8
-fc5b631dea45a5fcef3448257fbbfe15139ad2685d543a3733166301ce18821e
-No welcome when you only come back from another app, so your song keeps playing.
+29
+4.9
+287716579d7acac0c7872a03d521380fa779826b14a1ff61fe45c5c4fb385b96
+The music wave jumps with the beat of your song.
