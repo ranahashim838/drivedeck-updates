@@ -1,4 +1,4 @@
-31
-5.1
-b672f0cb37b6fe7325959fb5fac96d75c653e0a9eff6e63ec2c62c27a38b045b
-More ways to find the song name, and a Find song name button.
+32
+5.2
+7adc39c0bca7abd714c568396f664ae5142fd909952fe552ebbe9a6846123346
+Song names on Yunovo NXOS screens.
